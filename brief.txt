@@ -1,0 +1,326 @@
+ABC PROGRESSIVE SCHOOL
+THONGPINYI · JUBA, SOUTH SUDAN
+Digital Hub — Full Technical Implementation Brief for Kiro
+Prepared by	Kevin (via Claude)
+Prepared for	Kiro (Lead Developer)
+Date	10 April 2026
+Version	1.0 — Full system spec
+Confidential	Internal use only
+
+ 
+1. Project Overview
+You are building the ABC Progressive School Digital Hub — a two-part system:
+•	A public-facing marketing website for the school (custom-built, based on the Figma design provided)
+•	A school management system (SMS) for staff — built on Gibbon, an open-source platform, customised to match the brand and configured for Juba's network conditions
+
+You are NOT building the management system from scratch. Gibbon already handles students, attendance, marks, report cards, fee tracking, and SMS messaging. Your job is to deploy it, configure it, connect it to Africa's Talking for SMS, and skin it to match the website.
+⚠ The Figma design file has already been prepared and is attached to this brief. All HTML/CSS from the design preview is also included at the end of this document. Use it as your reference for colours, typography, and layout.
+
+
+2. Technology Stack
+PUBLIC WEBSITE
+•	Framework: Next.js (React) — static export preferred for speed
+•	Styling: Tailwind CSS — use the exact colour tokens from the Figma file
+•	Deployment: DigitalOcean App Platform or a subdirectory on the same droplet
+•	CMS (optional): A simple markdown folder for news posts — no heavy CMS needed at this stage
+
+SCHOOL MANAGEMENT SYSTEM
+•	Platform: Gibbon (gibbonedu.org) — open source, GPL-3.0, PHP/MySQL
+•	Server: Ubuntu 22.04 on DigitalOcean droplet (the same one Kevin already uses)
+•	Web server: Nginx (already running on the droplet)
+•	Database: MySQL 8.0 (separate from Kevin's existing MongoDB stack)
+•	PHP: 8.1 or 8.2
+•	SMS Gateway: Africa's Talking API (primary) — Gibbon has built-in support
+
+COLOUR & DESIGN TOKENS (USE THESE EVERYWHERE)
+Token	Hex	Usage
+Navy (primary)	#0E2D5B	Nav, hero bg, headings, sidebar
+Blue (active)	#1A5CB8	Links, buttons, active states
+Sky (fill)	#E8F1FB	Light backgrounds, cards
+Gold (accent)	#C8A84B	Eyebrows, CTAs, highlights — sparingly
+Muted text	#555555	Body text, secondary info
+Border	#DDE3EC	All dividers and outlines
+Footer dark	#0A1E3D	Footer background
+White	#FFFFFF	Page background
+
+TYPOGRAPHY
+•	Font: Inter (Google Fonts) — load in Next.js via next/font/google
+•	Headings: weight 300 (light) for large display, weight 600 for emphasis within heading
+•	Body: 14–15px, weight 400, line-height 1.85
+•	Labels/eyebrows: 11px, letter-spacing 2px, uppercase, color: Gold
+•	Never use weight 700 anywhere. Never use font size below 11px.
+
+ 
+3. Part 1 — Public Website (Next.js)
+3.1 Pages to Build
+Page	Route	Priority
+Homepage	/	P0 — Build first
+About us	/about	P1
+Academics	/academics	P1
+Admissions	/admissions	P0 — Build first
+Gallery	/gallery	P2
+Contact	/contact	P0 — Build first
+News post	/news/[slug]	P2
+Staff portal redirect	/portal	P0 — redirects to Gibbon
+
+3.2 Homepage — Section by Section
+⚠ Follow the Figma mockup exactly. Below are the specs for each section.
+Sticky Navigation
+•	Left: Logo badge (circle, navy bg, "ABC" in white 11px) + school name (bold 14px navy) + location (11px muted)
+•	Centre: Nav links — About / Academics / Campus life / Admissions / Contact
+•	Right: "Enquire now" — outlined blue button, 13px, 7px 16px padding
+•	Background: white. Border-bottom: 1px solid #DDE3EC. Height: 64px. Sticky on scroll.
+•	Mobile: hamburger menu. Links stack vertically in a full-width drawer. No horizontal overflow.
+Hero Section
+•	Layout: 2-column CSS grid (1fr 1fr). Min-height 480px. No centering.
+•	LEFT col (navy bg #0E2D5B): eyebrow label in gold → H1 (weight 300 large + weight 600 one line) → 2-line subtext in muted white → two CTA buttons side by side
+•	RIGHT col: full-bleed photo. On mobile, photo appears FIRST (above), text below.
+•	CTA 1: "Apply for admission" — gold fill, white text, 13px
+•	CTA 2: "Explore the school" — ghost (border white, text white), 13px
+•	Placeholder: use a blue-tinted div with label "SCHOOL PHOTO" until real photos are supplied
+Announcement Ticker
+•	Thin band in blue (#1A5CB8). White 12px text. Gold dot separators.
+•	Auto-scroll using CSS animation (marquee effect). 5–6 items. Pause on hover.
+•	Content is editable via a simple JSON file or a Next.js data file — no CMS needed
+About Intro (2-col editorial)
+•	Left col (40%): section eyebrow label + H2 light weight with bold key phrase
+•	Right col (60%): two paragraphs of body text, 15px, line-height 1.85
+•	Divided by a 1px vertical border. No card backgrounds.
+Pillars Row (3-col)
+•	3 equal columns divided by 1px borders. NO card backgrounds, no shadows.
+•	Each col: large number (200 weight, very light, color: #DDE3EC) → bold title → 2-line description
+•	Columns are: 01 Academic rigour / 02 Character development / 03 Family partnership
+Photo Grid
+•	CSS grid: 3 columns, 2 rows. First cell spans 2 rows (tall). All cells equal height (200px each row).
+•	Navy border (2px solid #0E2D5B) between cells. No gap — cells are flush.
+•	Each cell has a bottom-left label in 10px muted text.
+•	Placeholder colour fills until real photos provided.
+News Section
+•	Light background (#F5F6F8). Header row: H2 left + "View all news" link right.
+•	3-col grid. Cells divided by 1px lines only — no card elevation.
+•	Each card: gold eyebrow date → bold 14px title → 2-line excerpt in muted text
+•	News data sourced from a /data/news.json file. Each entry: title, date, excerpt, slug.
+Admissions Section
+•	2-col grid. Left col (60%): white bg, section label, H2, subtext, numbered steps
+•	Each step: circle badge with step number (sky fill, blue text) + step title + step description
+•	Right col (40%): navy bg. H3 in white + subtext in muted white + gold CTA button + contact address below a thin white rule
+Footer
+•	Dark bg (#0A1E3D). 3-col grid: Brand+tagline / Nav links / Contact info
+•	Bottom bar: copyright left, "staff portal" as tiny 11px muted link right — no big button
+•	IMPORTANT: There is NO login button visible anywhere on the homepage. The staff portal link is only in the footer, small and muted, linking to /portal which redirects to the Gibbon URL.
+
+3.3 Other Pages
+Admissions Page (/admissions)
+•	Requirements list (what documents to bring)
+•	Fee structure table — placeholder amounts, easy to update
+•	Enquiry form: 4 fields only — Parent name, Child name, Class applying for, Phone number
+•	Downloadable PDF form link (create a simple PDF from the Word template)
+⚠ Keep the form to 4 fields. Every extra field reduces submissions by ~11% (HubSpot data). Name, child's name, class, phone. That is all.
+Contact Page (/contact)
+•	Left col: school address, phone, map embed (Google Maps iframe for Thongpinyi, Juba)
+•	Right col: short contact form (name, message, phone). Submissions go to a configured email via a simple API route in Next.js.
+Gallery Page (/gallery)
+•	Masonry photo grid. Photos loaded from /public/gallery/ folder.
+•	Lightbox on click (use yet-another-react-lightbox — small and free).
+•	No backend needed. Just drop photos in the folder and they appear.
+
+ 
+4. Part 2 — School Management System (Gibbon)
+4.1 What Gibbon Gives You Out of the Box
+Do not build any of the following. Gibbon already handles all of it:
+Feature	Gibbon Module	Status
+Student profiles & records	Students module	Built-in
+Class & subject management	Timetable module	Built-in
+Teacher-to-class assignment	Timetable module	Built-in
+Daily attendance marking	Attendance module	Built-in (offline-capable)
+Mark entry (gradebook)	Markbook module	Built-in
+PDF report card generation	Reports module	Built-in — customise template
+Fee tracking & invoicing	Finance module	Built-in
+Payment receipts (PDF)	Finance module	Built-in
+SMS to parents	Messenger module	Built-in — plug in AT API key
+Role-based access (Admin/Teacher/Clerk)	Core permissions	Built-in
+Student year promotion (P1 → P2)	Rollover wizard	Built-in
+Parent portal login	Core	Built-in
+Academic year & term management	School admin	Built-in
+
+4.2 Server Setup — Step by Step
+⚠ Kevin's droplet already runs Nginx + Docker. Gibbon runs alongside the existing stack on a separate Nginx server block and a separate MySQL database. Do NOT touch the existing MongoDB/Docker setup.
+Step 1: Install MySQL
+sudo apt update
+sudo apt install mysql-server -y
+sudo mysql_secure_installation
+sudo mysql -u root -p
+CREATE DATABASE gibbon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'gibbonuser'@'localhost' IDENTIFIED BY 'STRONG_PASSWORD_HERE';
+GRANT ALL PRIVILEGES ON gibbon.* TO 'gibbonuser'@'localhost';
+FLUSH PRIVILEGES; EXIT;
+Step 2: Install PHP 8.1 and Required Extensions
+sudo apt install php8.1 php8.1-fpm php8.1-mysql php8.1-curl php8.1-gd php8.1-intl php8.1-mbstring php8.1-xml php8.1-zip php8.1-ldap -y
+Step 3: Download and Place Gibbon
+cd /var/www
+sudo git clone https://github.com/GibbonEdu/core.git gibbon
+sudo chown -R www-data:www-data /var/www/gibbon
+sudo chmod -R 755 /var/www/gibbon
+sudo mkdir -p /var/www/gibbon/uploads
+sudo chmod 775 /var/www/gibbon/uploads
+Step 4: Nginx Config for Gibbon
+Create /etc/nginx/sites-available/gibbon with the following config:
+server {
+    listen 80;
+    server_name portal.abcprogressiveschool.com;
+    root /var/www/gibbon;
+    index index.php index.html;
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+    location /uploads { internal; }
+}
+sudo ln -s /etc/nginx/sites-available/gibbon /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+Step 5: SSL Certificate
+sudo apt install certbot python3-certbot-nginx -y
+sudo certbot --nginx -d portal.abcprogressiveschool.com
+Step 6: Run Gibbon Web Installer
+•	Visit https://portal.abcprogressiveschool.com in the browser
+•	Follow the on-screen installer — enter the MySQL database name, user, and password from Step 1
+•	Set the admin username and password — save these securely, give them only to Kevin
+•	Gibbon will auto-create all its tables
+
+4.3 Gibbon Configuration (After Install)
+Academic Setup (Admin → School Admin)
+1.	Set School Name: "ABC Progressive School"
+2.	Set Address: Thongpinyi, Juba, South Sudan
+3.	Create Academic Year: e.g. "2025/2026", with 3 Terms
+4.	Set Term dates for Term 1, Term 2, Term 3
+5.	Create Year Groups: Primary 1, Primary 2, Primary 3, Primary 4, Primary 5, Primary 6, Primary 7, Primary 8
+6.	Create Form Groups (classes): P1A, P2A etc. — one per year group initially
+7.	Create Subjects: English, Mathematics, Science, Social Studies, Arabic (or as applicable), Physical Education
+8.	Grading Scale: Create one called "ABC Standard". A=80-100, B=65-79, C=50-64, D=40-49, F=0-39
+User Accounts (Admin → User Admin)
+•	Create one Admin account for the Principal — role: Administrator
+•	Create accounts for each Teacher — role: Teacher
+•	Create one account for the Bursar/Clerk — role: Support
+•	Assign each teacher to their classes and subjects via Timetable module
+⚠ Teachers only see the classes and students assigned to them. They cannot see finance data. The Bursar cannot see marks. The Principal sees everything. This is controlled by Gibbon's built-in permission system — no custom code needed.
+Student Enrolment
+•	Go to Students → Add Student. Required fields: Full name, Date of birth, Parent/Guardian name, Parent phone number (with country code +211 for South Sudan)
+•	Enrol each student into their Form Group (class) for the current academic year
+•	The parent phone number field is what the SMS system uses — make sure it is filled in correctly for every student
+
+4.4 SMS Integration — Africa's Talking
+Account Setup
+9.	Go to africastalking.com and create an account
+10.	Create a new production app — name it "ABCProgressive"
+11.	Go to Settings → API Key — copy the key
+12.	Go to SMS → Sender IDs — register "ABCSchool" as the sender ID (may need approval, allow 24–48 hours)
+13.	Buy SMS credits — advise Kevin to top up with enough for ~500 messages per term to start
+Connecting to Gibbon
+•	In Gibbon: go to Admin → System Settings → Messenger
+•	SMS Provider: select "Africa's Talking" from the dropdown (Gibbon has this built in)
+•	Enter API Username (your AT account username) and API Key
+•	Enter Sender ID: "ABCSchool"
+•	Save and test with one number
+How Staff Send SMS
+•	Messenger → New Message → Select recipients (e.g. all parents in P3, or all with outstanding fees)
+•	Type message (max 160 characters for one SMS credit)
+•	Click Send — Gibbon queues it and Africa's Talking delivers
+•	For fee reminders: Finance module → Outstanding Fees → select students → "Send SMS Reminder"
+
+4.5 Offline Capability
+This is simpler than it sounds. No PWA or IndexedDB needed.
+•	Gibbon is installed on the droplet server — it runs 24/7 independent of any individual's internet
+•	Teachers access it on the school's local WiFi — if that WiFi router has an internet connection (even 3G/4G via a SIM router), they are online
+•	If the school has no WiFi: install Gibbon on a cheap local device (mini PC or even a Raspberry Pi 4) on the school's local network. Teachers connect to that local IP. No internet required for daily use.
+•	Data syncs to the DigitalOcean droplet backup nightly via a cron job (mysqldump → scp)
+⚠ Recommend to Kevin: buy a TP-Link 4G LTE router (~$40) with a South Sudan SIM. Teachers connect to it on school grounds. This gives reliable local WiFi with 4G fallback. Much simpler than any offline-first PWA architecture.
+
+4.6 Customising Gibbon's Appearance
+•	Gibbon supports custom themes. Create a new theme folder at: /var/www/gibbon/themes/ABCProgressive/
+•	Copy the default theme as a base: cp -r themes/Default themes/ABCProgressive
+•	Edit themes/ABCProgressive/css/main.css — replace the default blue with #0E2D5B (navy), #1A5CB8 (blue), #C8A84B (gold)
+•	Upload the school logo via Admin → System Settings → School Logo
+•	The Gibbon UI does not need to look identical to the public website — just consistent colours and the school logo is enough
+⚠ Do not spend excessive time skinning Gibbon. Staff use it, not parents. Professional and functional is the goal — not design-award-winning.
+
+4.7 Report Card Setup
+•	Go to Reports module → Template Builder
+•	Create a template called "ABC Term Report Card"
+•	Include: school logo, student name, class, academic year, term, subject marks table, total/average, position in class, teacher comments, Principal signature line
+•	Once configured, at end of term: Reports → Generate → select class → all PDFs are created automatically
+•	Staff can download individual PDFs or bulk-download a ZIP of the whole class
+•	To send via SMS: the report card itself is too large for SMS. Instead send a message: "Term 2 results for [Name] are ready. Please collect from the school office." — this is the correct approach for a school at this stage.
+
+4.8 Year-End Student Promotion
+•	At end of academic year: Admin → Rollover → "Run Rollover Wizard"
+•	Gibbon will automatically advance all students to the next year group (P1→P2, P2→P3, etc.)
+•	Students who fail (average below threshold) can be flagged to repeat — set in the wizard
+•	Previous year data is archived and still fully accessible for historical report cards
+
+ 
+5. Domain & Subdomain Structure
+URL	What it serves	Technology
+abcprogressiveschool.com	Public website — homepage, about, admissions, contact	Next.js
+portal.abcprogressiveschool.com	Staff management system (Gibbon)	PHP/Gibbon on Nginx
+abcprogressiveschool.com/news	School news posts	Next.js (markdown files)
+
+•	Register domain: abcprogressiveschool.com (check availability — alternatives: abcprogressive.school or abcschool.ss)
+•	Set up DNS on DigitalOcean: A record for @ and www → droplet IP. A record for portal → same droplet IP.
+•	SSL: certbot handles HTTPS for both domains automatically
+⚠ Kevin mentioned registering the domain before the pitch. Do this early — it costs ~$12/year and telling the Principal "we already reserved your school's name online" is a powerful opening.
+
+ 
+6. Build Order — What to Do First
+Follow this order exactly. Each phase delivers something Kevin can show.
+Phase	Task	Time estimate	Deliverable
+Phase 1	Register domain. Point DNS to droplet. Install MySQL + PHP + Gibbon on droplet. Run Gibbon installer.	1 day	Gibbon live at portal.abcprogressiveschool.com
+Phase 2	Configure Gibbon: school name, academic year, terms, year groups, subjects, grading scale.	0.5 day	System ready for data entry
+Phase 3	Create user accounts: Principal, teachers, bursar. Brief Kevin on how to enrol students.	0.5 day	Staff can log in
+Phase 4	Connect Africa's Talking SMS API. Test with one message.	0.5 day	SMS working
+Phase 5	Build Next.js public website — homepage + admissions + contact first. Deploy to DigitalOcean.	4–5 days	Live public website
+Phase 6	Customise Gibbon theme (logo + colours). Set up report card template.	1 day	Branded portal
+Phase 7	Add gallery, about, and academics pages to the website. Add news JSON structure.	2 days	Full website
+Phase 8	Final testing. Enrol sample students. Generate one test report card. Send one test SMS.	1 day	Full system tested
+
+ 
+7. Ongoing Costs to Pass to the School
+Kevin should be transparent with the school about these recurring costs after handover.
+Item	Provider	Estimated cost	Frequency
+Domain name	Namecheap or GoDaddy	~$12–15 USD	Annual
+DigitalOcean droplet (shared with Kevin's existing stack)	DigitalOcean	Split with existing — ~$6 USD school share	Monthly
+SSL certificate	Let's Encrypt via Certbot	Free	Auto-renews
+Gibbon software	Open source (GPL)	Free forever	None
+Africa's Talking SMS credits	Africa's Talking	Depends on volume — ~$5–10 per term	Per use
+Africa's Talking Sender ID	Africa's Talking	Usually free to register	One-time
+
+ 
+8. Handover Checklist for Kevin
+Before pitching to the school, confirm all of the following work end-to-end:
+14.	Public website loads on the domain with HTTPS
+15.	Homepage, admissions, and contact pages are live
+16.	"Staff portal" link in footer redirects to Gibbon login page
+17.	Gibbon portal loads at portal.abcprogressiveschool.com with HTTPS
+18.	Kevin can log in as Administrator
+19.	At least one teacher account created and functional
+20.	At least one student enrolled in a class
+21.	Marks can be entered by the teacher account
+22.	One test SMS successfully delivered via Africa's Talking
+23.	One test report card PDF generated and downloadable
+24.	Mobile: website looks correct on a 375px Android screen
+25.	Gibbon portal is NOT directly linked from the homepage — only the footer tiny link
+
+
+9. Final Notes for Kiro
+A few things worth keeping in mind as you build this:
+
+•	The school has no existing digital system. Every feature you deliver is an upgrade from a paper ledger. Do not over-engineer. Ship working, simple, and reliable.
+•	The Juba context matters. Most teachers will access the system on an Android phone on 4G. Make the Gibbon mobile view work. Next.js website must load fast on slow connections — use next/image for all photos and keep the bundle lean.
+•	Gibbon is mature and well-documented. Before writing any custom code to handle a feature, check if Gibbon already has a module for it. It probably does.
+•	Africa's Talking may or may not have direct South Sudan coverage — verify this during the SMS setup phase. If they do not, the backup is GeoPoll's SMS API (geopoll.com), which explicitly covers South Sudan.
+•	Kevin is the technical lead and will be the ongoing point of contact for the school. Build the admin interface clearly so Kevin can support the school remotely without needing to SSH into the droplet for routine changes.
+•	Gibbon's Messenger module supports both email and SMS. Set up email too (use SendGrid free tier) — some parents may have email but no airtime credit.
+
+End of brief. Questions? Ping Kevin.
